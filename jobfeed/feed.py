@@ -4,12 +4,12 @@ import json, re
 CITY_ALIASES = {"bangalore": "Bengaluru", "gurgaon": "Gurugram", "delhi": "New Delhi", "navi mumbai": "Mumbai"}
 
 def load(path="data/jobs.json"):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 def normalize_city(city):
     c = city.strip()
-    return CITY_ALIASES.get(c, c.title())
+    return CITY_ALIASES.get(c.lower(), c.title())
 
 def min_years(experience):
     """Smallest number of years a post accepts. 'Fresher'/'Internship' = 0."""
@@ -17,7 +17,7 @@ def min_years(experience):
     if "fresher" in e or "intern" in e:
         return 0
     nums = re.findall(r"\d+", e)
-    return int(nums[-1]) if nums else None
+    return min(map(int, nums)) if nums else None
 
 def is_fresher(job):
     """A post is for freshers if it accepts 0 or 1 years."""
@@ -25,14 +25,39 @@ def is_fresher(job):
     return y is not None and y <= 1
 
 def dedupe(jobs):
-    """Remove the same post listed twice (same company + title + city)."""
+    """Remove the same post listed twice (same company + title + city).
+
+    Matching ignores case, and city aliases count as the same city.
+    """
     seen, out = set(), []
     for j in jobs:
-        k = (j["company"], j["title"], j["city"])
+        k = (
+            j["company"].strip().casefold(),
+            j["title"].strip().casefold(),
+            normalize_city(j["city"]).casefold(),
+        )
         if k not in seen:
             seen.add(k)
             out.append(j)
     return out
 
+def clean(jobs):
+    """Deduplicated posts with normalized city names."""
+    return [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs)]
+
 def fresher_feed(jobs):
-    return [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs) if is_fresher(j)]
+    return clean([j for j in jobs if is_fresher(j)])
+
+def search(jobs, city=None, role_contains=None, fresher_only=True):
+    """Filter cleaned posts by city and a case-insensitive title substring, newest first.
+
+    A blank `city` or `role_contains` applies no filter on that field.
+    """
+    results = fresher_feed(jobs) if fresher_only else clean(jobs)
+    if city and city.strip():
+        wanted = normalize_city(city).casefold()
+        results = [j for j in results if j["city"].casefold() == wanted]
+    if role_contains and role_contains.strip():
+        needle = role_contains.strip().casefold()
+        results = [j for j in results if needle in j["title"].casefold()]
+    return sorted(results, key=lambda j: j["posted_on"], reverse=True)

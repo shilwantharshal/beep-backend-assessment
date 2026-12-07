@@ -9,3 +9,7 @@ venv/
 htmlcov/
 .idea/
 .vscode/
+
+# Local-only AI audit records (disclosed separately at submission)
+ai-prompts/02-search-api-interrupted.md
+ai-prompts/token-usage.md

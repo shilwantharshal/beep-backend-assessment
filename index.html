@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Fresher-friendly jobs, filtered by city and role.">
+  <title>Fresher Job Feed</title>
+  <link rel="stylesheet" href="web/styles.css">
+  <script type="module" src="web/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>Fresher Job Feed</h1>
+      <p class="tagline">Jobs that accept 0–1 years of experience, newest first.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <form id="filters" class="filters" role="search" aria-label="Filter jobs">
+      <div class="field">
+        <label for="city">City</label>
+        <select id="city" name="city" disabled>
+          <option value="">All cities</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="query">Role</label>
+        <input id="query" name="q" type="search" placeholder="e.g. analyst" autocomplete="off" disabled>
+      </div>
+    </form>
+
+    <div class="status-row">
+      <p id="status" class="status" role="status" aria-live="polite">Loading jobs…</p>
+      <button id="retry" type="button" class="retry" hidden>Try again</button>
+    </div>
+
+    <ul id="jobs" class="jobs" aria-label="Job results"></ul>
+  </main>
+
+  <noscript><p class="container">This page needs JavaScript to show jobs.</p></noscript>
+</body>
+</html>

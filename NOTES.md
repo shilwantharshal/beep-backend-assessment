@@ -1,0 +1,10 @@
+- **What broke:** fresher posts were missing (132 shown; 176 after the fixes), and alias cities ("Gurgaon", "Delhi") leaked into the feed unnormalized.
+- **Experience:** `min_years` read the last number of a range ("0-2 yrs" became 2). It now takes the smallest number.
+- **Cities and duplicates:** the alias lookup and the dedupe key were case-sensitive. Both now ignore case, and the dedupe key uses the normalized city.
+- **Feed order:** posts were deduplicated before the fresher filter, so a senior post could hide a fresher post with the same title. The feed now filters first.
+- **API:** `search()` reuses the cleaning and sorts newest first. `GET /jobs` runs on the standard library `http.server` and returns 400, 404, 405 or a logged, generic 500.
+- **Frontend:** vanilla `index.html` + `web/`, reading `data/jobs.json` and rendering with `textContent` under a strict CSP.
+- **Logic parity:** `web/feed.js` ports `feed.py`, and `tests/test_frontend_parity.py` runs it in Node against the backend on the real data.
+- **Thrown away:** a `fresher_only` query parameter, a `--data` flag and param length caps (not required); a frontend calling the API (needs a server, not static hosting); a pre-built `feed.json` (would drift from the source).
+- **Limits:** the cleaning logic exists in both Python and JS (guarded by the parity test); no CORS; every request re-cleans all 325 posts; HEAD returns 501.
+- **Also fixed:** `pytest.ini` makes the README's plain `pytest -q` able to import `jobfeed`.

@@ -45,25 +45,40 @@ function el(tag, className, text) {
   return node;
 }
 
+function initials(name) {
+  const words = name.split(/\s+/).filter(Boolean).slice(0, 2);
+  return words.map((w) => w[0].toUpperCase()).join("") || "?";
+}
+
 function renderCard(job) {
   const card = el("li", "card");
-  card.append(el("h2", "card-title", job.title), el("p", "card-company", job.company));
 
-  const meta = el("p", "card-meta");
-  const posted = el("time", null, formatDate(job.posted_on));
+  const header = el("div", "card-header");
+  const badge = el("span", "card-initials", initials(job.company));
+  badge.setAttribute("aria-hidden", "true");
+  const heading = el("div");
+  heading.append(el("h2", "card-title", job.title), el("p", "card-company", job.company));
+  header.append(badge, heading);
+
+  const meta = el("ul", "card-meta");
+  meta.setAttribute("aria-label", "Job details");
+  meta.append(el("li", "tag", job.city), el("li", "tag", job.experience));
+
+  const footer = el("div", "card-footer");
+  const posted = el("time", "card-date", `Posted ${formatDate(job.posted_on)}`);
   posted.dateTime = job.posted_on;
-  meta.append(`${job.city} · ${job.experience} · `, posted);
-  card.append(meta);
+  footer.append(posted);
 
   const href = safeUrl(job.url);
   if (href) {
-    const link = el("a", "card-link", "View job");
+    const link = el("a", "button", "View job");
     link.href = href;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.setAttribute("aria-label", `View ${job.title} at ${job.company}`);
-    card.append(link);
+    footer.append(link);
   }
+  card.append(header, meta, footer);
   return card;
 }
 

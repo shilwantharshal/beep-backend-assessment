@@ -1,5 +1,10 @@
 # job-feed-starter (practice repo for a hiring task)
 
+**[Live Demo](https://shilwantharshal.github.io/beep-backend-assessment/)**: https://shilwantharshal.github.io/beep-backend-assessment/
+
+GitHub Pages hosts only the static frontend, which reads `data/jobs.json` directly.
+The Python API (`GET /jobs`) is not deployed; run it locally as described under [Backend API](#backend-api).
+
 A small Python job feed. `jobfeed/feed.py` cleans `data/jobs.json` (325 fictional posts) into a fresher-only feed,
 served by a small HTTP API and a static mobile-first page. See `ISSUE.md` for the task and `NOTES.md` for what changed.
 
